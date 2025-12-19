@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Backlog Tracker</title>
+    <style>
+        /* CSS: Styling the App */
+        :root {
+            --bg-color: #1a1a2e;
+            --container-bg: #16213e;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --delete-hover: #ff2e63;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+        }
+
+        button#add-btn {
+            padding: 10px 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button#add-btn:hover {
+            background-color: #c62a48;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #0f3460;
+            margin-bottom: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 5px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .delete-btn {
+            background-color: #444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Hover effect requested */
+        .delete-btn:hover {
+            background-color: var(--delete-hover);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🎮 My Backlog</h2>
+        
+        <div class="input-group">
+            <input type="text" id="itemInput" placeholder="Add a game or anime...">
+            <button id="add-btn">Add</button>
+        </div>
+
+        <ul id="backlogList"></ul>
+    </div>
+
+    <script>
+        // JavaScript: Logic and Persistence
+        const itemInput = document.getElementById('itemInput');
+        const addBtn = document.getElementById('add-btn');
+        const backlogList = document.getElementById('backlogList');
+
+        // 1. Initialize the array from localStorage (if it exists)
+        // We use JSON.parse because localStorage only stores strings
+        let backlog = JSON.parse(localStorage.getItem('myBacklog')) || [];
+
+        // 2. Function to render the list to the HTML
+        function renderList() {
+            backlogList.innerHTML = '';
+            
+            backlog.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${item}</span>
+                    <button class="delete-btn" onclick="deleteItem(${index})">Delete</button>
+                `;
+                backlogList.appendChild(li);
+            });
+        }
+
+        // 3. Function to add an item
+        function addItem() {
+            const value = itemInput.value.trim();
+            if (value) {
+                backlog.push(value); // Add to array
+                saveAndRender();     // Save and Update UI
+                itemInput.value = ''; // Clear input
+            }
+        }
+
+        // 4. Function to delete an item
+        function deleteItem(index) {
+            backlog.splice(index, 1); // Remove from array
+            saveAndRender();
+        }
+
+        // 5. Helper to save to localStorage and refresh UI
+        function saveAndRender() {
+            localStorage.setItem('myBacklog', JSON.stringify(backlog));
+            renderList();
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addItem);
+
+        // Allow pressing "Enter" to add
+        itemInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        // Initial render on page load
+        renderList();
+    </script>
+
+</body>
+</html>
+
+
